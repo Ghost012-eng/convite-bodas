@@ -10,8 +10,8 @@
 
   const isFile = window.location.protocol === "file:";
   const defaultInviteUrl = isFile
-  ? new URL("./index.html", window.location.href).href
-  : new URL("/", window.location.origin).href;
+    ? new URL("./index.html", window.location.href).href
+    : new URL("/", window.location.origin).href;
 
   function normalizeInitialInviteUrl(rawValue) {
     const trimmed = (rawValue || "").trim();
@@ -58,6 +58,141 @@
     return label;
   }
 
+  function formatGuestsGreeting(names) {
+    if (names.length === 1) return names[0];
+    if (names.length === 2) return `${names[0]} e ${names[1]}`;
+    return `${names.slice(0, -1).join(", ")} e ${names[names.length - 1]}`;
+  }
+
+  function getBaseUrl() {
+    const raw = inviteUrlInput.value.trim();
+    if (!raw) throw new Error("Informe o endereço publicado da página do convite.");
+    let url;
+    try {
+      url = new URL(raw, window.location.href);
+    } catch {
+      throw new Error("O endereço do convite não é válido.");
+    }
+    if (url.protocol !== "https:" && url.protocol !== "http:" && url.protocol !== "file:") {
+      throw new Error("Use um endereço HTTPS, HTTP ou um arquivo local.");
+    }
+    if (url.protocol === "file:" && url.pathname.endsWith("/")) {
+      url.pathname = `${url.pathname}index.html`;
+    }
+    url.search = "";
+    url.hash = "";
+    return url;
+  }
+
+  function evaluateCard(card) {
+    const nameInputs = [...card.querySelectorAll("[data-name-index]")];
+    const names = nameInputs.map((input) => input.value.trim()).filter(Boolean);
+    const table = card.querySelector("[data-table]").value.trim();
+
+    if (!names.length) {
+      return { ready: false, missingName2: false, names, table, url: "", shareText: "", error: "" };
+    }
+
+    const url = getBaseUrl();
+    url.searchParams.delete("nome");
+    names.forEach((name) => url.searchParams.append("nome", name));
+    if (table) url.searchParams.set("mesa", table);
+
+    const missingName2 = names.length < 2;
+    const greeting = formatGuestsGreeting(names);
+    const shareText = `Olá! ${greeting}, Este é o convite para as Bodas de Safira de Roberto e Olga, em 14 de fevereiro de 2027: ${url.href}`;
+
+    return {
+      ready: !missingName2,
+      missingName2,
+      names,
+      table,
+      url: url.href,
+      shareText,
+      error: ""
+    };
+  }
+
+  function buildCardPreviewBox(card) {
+    const box = document.createElement("div");
+    box.className = "card-preview-box";
+    box.style.marginTop = "16px";
+    box.style.padding = "16px";
+    box.style.borderRadius = "14px";
+    box.style.background = "rgba(20, 40, 75, .06)";
+
+    const note = document.createElement("p");
+    note.className = "card-preview-note";
+    note.style.margin = "0 0 12px";
+    note.style.fontSize = "13px";
+    note.style.color = "var(--muted)";
+    note.style.overflowWrap = "anywhere";
+
+    const actions = document.createElement("div");
+    actions.className = "generated-item-actions";
+
+    const whatsappLink = document.createElement("a");
+    whatsappLink.className = "whatsapp-link";
+    whatsappLink.target = "_blank";
+    whatsappLink.rel = "noopener noreferrer";
+    whatsappLink.textContent = "Enviar WhatsApp";
+
+    const copyButton = document.createElement("button");
+    copyButton.type = "button";
+    copyButton.textContent = "Copiar link";
+
+    copyButton.addEventListener("click", async () => {
+      try {
+        const state = evaluateCard(card);
+        if (!state.url) return;
+        await copyText(state.shareText);
+        setStatus(state.missingName2 ? "Link parcial copiado." : "Mensagem e link copiados.", false);
+      } catch (error) {
+        setStatus(error.message, true);
+      }
+    });
+
+    actions.append(whatsappLink, copyButton);
+    box.append(note, actions);
+    card.append(box);
+    return { box, note, whatsappLink, copyButton };
+  }
+
+  function updateCardPreview(card) {
+    const ui = card._previewUI;
+    if (!ui) return null;
+
+    try {
+      const state = evaluateCard(card);
+      if (!state.names.length) {
+        ui.box.hidden = true;
+        return null;
+      }
+
+      ui.box.hidden = false;
+      if (state.missingName2) {
+        ui.note.innerHTML = "";
+        const warn = document.createElement("span");
+        warn.textContent = "⚠ Falta pelo menos o Nome 2. ";
+        const urlSpan = document.createElement("span");
+        urlSpan.textContent = state.url;
+        ui.note.append(warn, urlSpan);
+      } else {
+        ui.note.textContent = state.shareText;
+      }
+
+      ui.whatsappLink.href = `https://wa.me/?text=${encodeURIComponent(state.shareText)}`;
+      ui.copyButton.disabled = !state.url;
+      return state;
+    } catch (error) {
+      ui.box.hidden = false;
+      ui.note.textContent = `⚠ ${error.message}`;
+      ui.whatsappLink.removeAttribute("href");
+      ui.copyButton.disabled = true;
+      return { error: error.message };
+    }
+  }
+
   function addInviteCard(shouldFocus = true) {
     inviteCount += 1;
     const card = document.createElement("article");
@@ -98,60 +233,30 @@
     tableInput.placeholder = "Número ou nome. Ex.: 5 ou Rosas";
     tableInput.dataset.table = "true";
     tableLabel.append(tableInput);
+
     card.append(header, names, tableLabel);
+    card._previewUI = buildCardPreviewBox(card);
     guestList.append(card);
+
     if (shouldFocus) card.querySelector("input").focus();
     refreshGeneratedLinks();
-  }
-
-  function getBaseUrl() {
-    const raw = inviteUrlInput.value.trim();
-    if (!raw) throw new Error("Informe o endereço publicado da página do convite.");
-    let url;
-    try {
-      url = new URL(raw, window.location.href);
-    } catch {
-      throw new Error("O endereço do convite não é válido.");
-    }
-    if (url.protocol !== "https:" && url.protocol !== "http:" && url.protocol !== "file:") {
-      throw new Error("Use um endereço HTTPS, HTTP ou um arquivo local.");
-    }
-    if (url.protocol === "file:" && url.pathname.endsWith("/")) {
-      url.pathname = `${url.pathname}index.html`;
-    }
-    url.search = "";
-    url.hash = "";
-    return url;
-  }
-
-  function buildLink(card) {
-    const nameInputs = [...card.querySelectorAll("[data-name-index]")];
-    if (!nameInputs[0].value.trim() || !nameInputs[1].value.trim()) return null;
-    const names = nameInputs
-      .map((input) => input.value.trim())
-      .filter(Boolean);
-    if (names.length < 2) return null;
-    const url = getBaseUrl();
-    const table = card.querySelector("[data-table]").value.trim();
-    url.searchParams.delete("nome");
-    names.forEach((name) => url.searchParams.append("nome", name));
-    if (table) url.searchParams.set("mesa", table);
-    return { names, table, url: url.href };
   }
 
   function refreshGeneratedLinks() {
     generatedLinks = [];
     let validationError = "";
+
     for (const card of guestList.querySelectorAll(".guest-form-card")) {
-      try {
-        const link = buildLink(card);
-        if (link) generatedLinks.push(link);
-      } catch (error) {
+      const state = updateCardPreview(card);
+      if (!state) continue;
+      if (state.error) {
         generatedLinks = [];
-        validationError = error.message;
+        validationError = state.error;
         break;
       }
+      if (state.ready) generatedLinks.push(state);
     }
+
     copyAllButton.disabled = generatedLinks.length === 0;
     generatedList.replaceChildren();
     for (const link of generatedLinks) generatedList.append(createGeneratedItem(link));
@@ -165,7 +270,7 @@
     heading.textContent = link.names.join(" · ");
     const urlElement = document.createElement("span");
     urlElement.className = "generated-url";
-    urlElement.textContent = link.url;
+    urlElement.textContent = link.shareText;
     const actions = document.createElement("div");
     actions.className = "generated-item-actions";
 
@@ -174,8 +279,8 @@
     copyButton.textContent = "Copiar link";
     copyButton.addEventListener("click", async () => {
       try {
-        await copyText(link.url);
-        setStatus("Link copiado.", false);
+        await copyText(link.shareText);
+        setStatus("Mensagem e link copiados.", false);
       } catch (error) {
         setStatus(error.message, true);
       }
@@ -183,7 +288,7 @@
 
     const share = document.createElement("a");
     share.className = "whatsapp-link";
-    share.href = `https://wa.me/?text=${encodeURIComponent(`Olá! Este é o convite para as Bodas de Safira de Roberto e Olga, em 14 de fevereiro de 2027: ${link.url}`)}`;
+    share.href = `https://wa.me/?text=${encodeURIComponent(link.shareText)}`;
     share.target = "_blank";
     share.rel = "noopener noreferrer";
     share.textContent = "Enviar WhatsApp";
@@ -215,8 +320,8 @@
   });
   copyAllButton.addEventListener("click", async () => {
     try {
-      await copyText(generatedLinks.map((link) => link.url).join("\n"));
-      setStatus("Todos os links foram copiados.", false);
+      await copyText(generatedLinks.map((link) => link.shareText).join("\n\n"));
+      setStatus("Todas as mensagens e links foram copiados.", false);
     } catch (error) {
       setStatus(error.message, true);
     }
@@ -234,6 +339,7 @@
     }
     refreshGeneratedLinks();
   });
+
   for (let index = 0; index < 3; index += 1) addInviteCard(false);
   guestList.querySelector("input").focus();
 })();
