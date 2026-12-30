@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbf7f2">
+  <meta name="description" content="Crie convites personalizados para as Bodas de Safira de Roberto e Olga.">
+  <title>Gerador de convites | Bodas de Safira</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="gerador.js" defer></script>
+</head>
+<body class="generator-page">
+  <main class="generator-shell">
+    <h1 class="generator-heading">Gerador de links do convite</h1>
+    <p class="generator-lead">Personalize os convites das Bodas de Safira de Roberto e Olga, em 14 de fevereiro de 2027.</p>
+
+    <section aria-labelledby="event-address-heading">
+      <h2 class="step-heading" id="event-address-heading"><span class="step-number">1</span> Endereço do convite</h2>
+      <label class="form-field" for="invite-url">
+        Endereço do convite
+        <input id="invite-url" type="url" autocomplete="url" placeholder="https://seu-site.pages.dev/convite/">
+        <span class="field-hint">O endereço fica guardado neste aparelho. No site publicado, ele é preenchido automaticamente.</span>
+      </label>
+    </section>
+
+    <section aria-labelledby="guests-heading">
+      <h2 class="step-heading" id="guests-heading"><span class="step-number">2</span> Convites</h2>
+      <p class="helper-copy">Um quadro por família ou grupo. Escreva de 2 a 4 nomes e indique a mesa.</p>
+      <div class="guest-list" id="guest-list"></div>
+      <div class="generator-actions">
+        <button class="primary-action" type="button" id="add-invite">+ Adicionar outro convite</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="send-heading">
+      <h2 class="step-heading" id="send-heading"><span class="step-number">3</span> Enviar</h2>
+      <p class="helper-copy">O link aparece automaticamente. Copie-o ou partilhe-o diretamente pelo WhatsApp.</p>
+      <p class="status-message" id="status-message" role="status" aria-live="polite"></p>
+      <div class="generated-list" id="generated-list"></div>
+      <div class="generator-actions">
+        <button type="button" id="copy-all" disabled>Copiar todos os links</button>
+      </div>
+    </section>
+    <a class="back-link" href="index.html">← Voltar ao convite</a>
+  </main>
+</body>
+</html>

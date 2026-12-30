@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4b2d19">
+  <title>Gerador de convites | Bodas de Safira</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="generator.css">
+</head>
+<body>
+  <header class="topbar"><a href="index.html" class="brand"><span class="brand-seal">R&O</span><span><b>BODAS DE SAFIRA</b><small>Roberto & Olga</small></span></a><a class="back-link" href="index.html">Ver convite ↗</a></header>
+  <main class="generator-shell">
+    <section class="intro"><p class="eyebrow">ÁREA DE ORGANIZAÇÃO</p><h1>Gerador de convites</h1><p>Personalize o convite de cada família ou grupo, atribua a mesa e partilhe o link individual pelo WhatsApp.</p></section>
+    <section class="panel base-panel"><div class="step-title"><span>01</span><div><h2>Endereço do convite</h2><p>Insira o endereço público da página do convite.</p></div></div><label for="baseUrl">URL do convite</label><div class="url-row"><input id="baseUrl" type="url" placeholder="https://oseusite.pages.dev/"><button id="saveBase" class="button button-outline" type="button">Guardar</button></div><small class="help">Este endereço fica guardado apenas neste navegador.</small></section>
+    <section class="panel"><div class="step-title"><span>02</span><div><h2>Convidados e mesas</h2><p>Um cartão por família ou grupo. Pode inserir até 4 nomes em cada convite.</p></div></div><div id="guestCards" class="guest-cards"></div><button id="addCard" class="button button-add" type="button">＋ Adicionar outro convite</button></section>
+    <section class="panel send-panel"><div class="step-title"><span>03</span><div><h2>Partilhar convites</h2><p>Copie o link ou envie uma mensagem personalizada pelo WhatsApp.</p></div></div><div class="send-summary"><div><strong id="totalInvites">0</strong><span>convites preparados</span></div><div><strong id="totalGuests">0</strong><span>convidados registados</span></div></div><button id="copyAll" class="button button-primary" type="button">Copiar todos os links</button><button id="exportCsv" class="button button-outline" type="button">Exportar lista CSV</button><p id="notice" class="notice" role="status"></p></section>
+    <footer class="generator-footer">Bodas de Safira · Roberto Mate & Olga Mahique · 13 e 14 de Fevereiro de 2027</footer>
+  </main>
+  <template id="guestTemplate"><article class="guest-card"><div class="card-head"><span class="card-number">CONVITE 01</span><button class="remove-card" type="button" aria-label="Remover convite">×</button></div><label>Nome(s) dos convidados</label><textarea class="guest-names" rows="2" placeholder="Ex.: Ana e João Silva"></textarea><div class="field-row"><div><label>Mesa</label><input class="guest-table" type="text" inputmode="numeric" placeholder="Ex.: 5"></div><div><label>Quantidade de pessoas</label><select class="guest-count"><option value="1">1 pessoa</option><option value="2" selected>2 pessoas</option><option value="3">3 pessoas</option><option value="4">4 pessoas</option></select></div></div><div class="generated-link"><span>LINK INDIVIDUAL</span><input class="link-output" readonly placeholder="Preencha os nomes para gerar o link"><div class="card-actions"><button class="copy-one" type="button">Copiar link</button><button class="whatsapp-one" type="button">Enviar WhatsApp ↗</button></div></div></article></template>
+  <script src="generator.js"></script>
+</body>
+</html>
