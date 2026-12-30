@@ -10,8 +10,8 @@
 
   const isFile = window.location.protocol === "file:";
   const defaultInviteUrl = isFile
-    ? new URL("../convite/index.html", window.location.href).href
-    : new URL("/convite/", window.location.origin).href;
+  ? new URL("./index.html", window.location.href).href
+  : new URL("/", window.location.origin).href;
 
   function normalizeInitialInviteUrl(rawValue) {
     const trimmed = (rawValue || "").trim();
