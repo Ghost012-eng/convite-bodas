@@ -100,7 +100,7 @@
 
     const missingName2 = names.length < 2;
     const greeting = formatGuestsGreeting(names);
-    const shareText = `Olá! ${greeting}, Este é o convite para as Bodas de Safira de Roberto e Olga, em 14 de fevereiro de 2027: ${url.href}`;
+    const shareText = `Olá! ${greeting}, Com muita alegria convidamos para as nossas Bodas de Safira(14 de Fevereiro de 2027). Aqui está o seu convite: ${url.href}`;
 
     return {
       ready: !missingName2,
