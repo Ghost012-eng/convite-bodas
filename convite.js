@@ -49,7 +49,10 @@
       tableElement.hidden = false;
     }
     if (names.length) {
-      document.getElementById("envelope-to").textContent = `Para ${names.map((name) => name.split(/\s+/)[0]).join(" e ")}`;
+      const envelopeTo = document.getElementById("envelope-to");
+      if (envelopeTo) {
+        envelopeTo.textContent = `Para ${names.map((name) => name.split(/\s+/)[0]).join(" e ")}`;
+      }
     }
   }
 
@@ -179,9 +182,14 @@
   let scrolling = false;
   let scrollPosition = 0;
   let lastFrame = 0;
+  let scrollRafId = null;
 
   function stopScrolling() {
     scrolling = false;
+    if (scrollRafId !== null) {
+      window.cancelAnimationFrame(scrollRafId);
+      scrollRafId = null;
+    }
     scrollButton.textContent = "↓";
     scrollButton.setAttribute("aria-label", "Iniciar rolagem automática");
     scrollButton.setAttribute("aria-pressed", "false");
@@ -191,25 +199,26 @@
     if (!scrolling) return;
     const dt = Math.min(time - lastFrame, 50);
     lastFrame = time;
-    scrollPosition += dt * 0.032;
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    scrollPosition += dt * 0.045;
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
     if (scrollPosition >= maxScroll) {
+      window.scrollTo({ top: maxScroll, behavior: "instant" });
       stopScrolling();
       return;
     }
-    window.scrollTo(0, scrollPosition);
-    window.requestAnimationFrame(scrollFrame);
+    window.scrollTo({ top: scrollPosition, behavior: "instant" });
+    scrollRafId = window.requestAnimationFrame(scrollFrame);
   }
 
   function startScrolling() {
-    if (prefersReducedMotion || scrolling) return;
+    if (scrolling) return;
     scrolling = true;
     scrollPosition = window.scrollY;
     lastFrame = window.performance.now();
     scrollButton.textContent = "❚❚";
     scrollButton.setAttribute("aria-label", "Parar rolagem automática");
     scrollButton.setAttribute("aria-pressed", "true");
-    window.requestAnimationFrame(scrollFrame);
+    scrollRafId = window.requestAnimationFrame(scrollFrame);
   }
 
   scrollButton.addEventListener("click", () => {
@@ -217,8 +226,10 @@
     else startScrolling();
   });
 
+  let envelopeOpenedAt = 0;
   ["wheel", "touchstart", "keydown", "mousedown", "focusin"].forEach((eventName) => {
     window.addEventListener(eventName, (event) => {
+      if (Date.now() - envelopeOpenedAt < 1200) return;
       const targetElement = event.target instanceof Element ? event.target : null;
       if (scrolling && !targetElement?.closest(".floating-controls")) stopScrolling();
     }, { passive: true });
@@ -228,11 +239,13 @@
   document.body.style.overflow = "hidden";
   envelope.addEventListener("click", () => {
     if (envelope.classList.contains("open")) return;
+    envelopeOpenedAt = Date.now();
     envelope.classList.add("open");
     playMusic();
     window.setTimeout(() => {
       envelope.remove();
       document.body.style.overflow = "";
+      window.scrollTo({ top: 0, behavior: "instant" });
       startScrolling();
     }, 1100);
   }, { once: true });
